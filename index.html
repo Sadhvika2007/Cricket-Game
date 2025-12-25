@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced Cricket Game</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #c9d6ff, #e2e2e2);
+            text-align: center;
+        }
+        .box {
+            background: white;
+            padding: 25px;
+            margin: 30px auto;
+            width: 380px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px #555;
+        }
+        button {
+            padding: 10px 16px;
+            margin: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        input {
+            padding: 8px;
+            width: 70px;
+            font-size: 16px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🏏 Cricket Game</h1>
+
+<div class="box">
+    <div id="start">
+        <p>Choose Toss</p>
+        <button onclick="toss('bat')">Bat</button>
+        <button onclick="toss('bowl')">Bowl</button>
+    </div>
+
+    <div id="game" style="display:none;">
+        <h3 id="status"></h3>
+        <p>Ball: <span id="ball">1</span> / 10</p>
+        <p>Score: <span id="score">0</span></p>
+        <p id="targetText"></p>
+
+        <input type="number" id="userRun" min="1" max="6" placeholder="1-6">
+        <br><br>
+        <button onclick="playBall()">Play Ball</button>
+
+        <p id="info"></p>
+    </div>
+</div>
+
+<script>
+    let userBatting = true;
+    let score = 0;
+    let ball = 1;
+    let innings = 1;
+    let target = 0;
+
+    function toss(choice) {
+        userBatting = (choice === "bat");
+        document.getElementById("start").style.display = "none";
+        document.getElementById("game").style.display = "block";
+        updateStatus();
+    }
+
+    function updateStatus() {
+        document.getElementById("status").innerText =
+            userBatting ? "You are Batting" : "You are Bowling";
+    }
+
+    function computerRunHard() {
+        // Hard mode logic (bias + randomness)
+        let runs = [1,2,3,4,6,6,5,4];
+        return runs[Math.floor(Math.random() * runs.length)];
+    }
+
+    function playBall() {
+        let user = parseInt(document.getElementById("userRun").value);
+        if (!user || user < 1 || user > 6) {
+            alert("Enter a number between 1 and 6");
+            return;
+        }
+
+        let computer = computerRunHard();
+
+        if (user === computer) {
+            document.getElementById("info").innerText =
+                `OUT! You: ${user}, Computer: ${computer}`;
+            endInnings();
+            return;
+        }
+
+        if (userBatting) score += user;
+        else score += computer;
+
+        document.getElementById("score").innerText = score;
+        document.getElementById("info").innerText =
+            `You: ${user} | Computer: ${computer}`;
+
+        if (innings === 2 && score > target) {
+            declareWinner();
+            return;
+        }
+
+        ball++;
+        document.getElementById("ball").innerText = ball;
+
+        if (ball > 10) endInnings();
+    }
+
+    function endInnings() {
+        if (innings === 1) {
+            target = score;
+            alert(`Innings Over! Target is ${target + 1}`);
+            innings = 2;
+            score = 0;
+            ball = 1;
+            userBatting = !userBatting;
+
+            document.getElementById("score").innerText = score;
+            document.getElementById("ball").innerText = ball;
+            document.getElementById("targetText").innerText =
+                `Target: ${target + 1}`;
+            updateStatus();
+        } else {
+            declareWinner();
+        }
+    }
+
+    function declareWinner() {
+        let message = "";
+        if (score > target) message = "🎉 YOU WIN THE MATCH!";
+        else if (score < target) message = "😔 COMPUTER WINS THE MATCH!";
+        else message = "🤝 MATCH DRAW!";
+
+        document.getElementById("status").innerText = message;
+        document.getElementById("game").style.display = "none";
+
+        alert(
+            `FINAL SCORES\nYou: ${userBatting ? target : score}\nComputer: ${userBatting ? score : target}\n\n${message}`
+        );
+    }
+</script>
+
+</body>
+</html>
